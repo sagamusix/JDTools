@@ -311,6 +311,8 @@ void ConvertPatch990To800(const Patch990 &p990, Patch800 &p800)
 	p800.common.portamentoTime = p990.keyEffects.portamentoTime;
 	p800.common.layerTone = p990.common.layerTone;
 	p800.common.activeTone = p990.common.activeTone;
+	if(p800.common.portamentoSW && !p800.common.soloSW)
+		std::cerr << "LOSSY CONVERSION! JD-990 patch has portamento enabled without solo mode" << std::endl;
 
 	if (p990.common.patchPan != 50)
 		std::cerr << "LOSSY CONVERSION! JD-990 patch has pan != 50: " << int(p990.common.patchPan) << std::endl;

@@ -145,7 +145,7 @@ void ConvertPatch800To990(const Patch800 &p800, Patch990 &p990)
 	p990.common.layerTone = p800.common.layerTone;
 	p990.common.activeTone = p800.common.activeTone;
 
-	p990.keyEffects.portamentoSW = p800.common.portamentoSW;
+	p990.keyEffects.portamentoSW = p800.common.soloSW ? p800.common.portamentoSW : 0;  // JD-990 can apply portamento independently of solo mode
 	p990.keyEffects.portamentoMode = p800.common.portamentoMode;
 	p990.keyEffects.portamentoType = 1;  // 990 only
 	p990.keyEffects.portamentoTime = p800.common.portamentoTime;
