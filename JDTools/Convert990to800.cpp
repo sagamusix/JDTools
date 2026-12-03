@@ -379,6 +379,8 @@ void ConvertPatch990To800(const Patch990 &p990, Patch800 &p800)
 	p800.effect.distortionType = p990.effect.distortionType;
 	p800.effect.distortionDrive = p990.effect.distortionDrive;
 	p800.effect.distortionLevel = p990.effect.distortionLevel;
+	if (p800.effect.distortionDrive < 15 && IsDistortionEnabled(p800))
+		std::cerr << "WARNING! Verify that distortion effect drive sounds as intended!" << std::endl;
 
 	p800.effect.phaserManual = p990.effect.phaserManual;
 	p800.effect.phaserRate = p990.effect.phaserRate;

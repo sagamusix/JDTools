@@ -222,6 +222,14 @@ void ConvertPatch800To990(const Patch800 &p800, Patch990 &p990)
 	p990.effect.distortionType = p800.effect.distortionType;
 	p990.effect.distortionDrive = p800.effect.distortionDrive;
 	p990.effect.distortionLevel = p800.effect.distortionLevel;
+	if (p990.effect.distortionDrive < 15)
+	{
+		// Distortion effects behave somewhat differently on the JD-990, where the lowest drive values are much less effective than on the JD-800.
+		// The fixup here is just an approximation.
+		p990.effect.distortionDrive = 10 + p990.effect.distortionDrive / 3;
+		if (IsDistortionEnabled(p800))
+			std::cerr << "WARNING! Verify that distortion effect drive sounds as intended!" << std::endl;
+	}
 
 	p990.effect.phaserManual = p800.effect.phaserManual;
 	p990.effect.phaserRate = p800.effect.phaserRate;

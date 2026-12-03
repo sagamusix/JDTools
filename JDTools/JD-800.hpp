@@ -275,3 +275,4 @@ struct SpecialSetup800
 };
 
 void FixupFilterLFOto800(Tone800 &t800);
+bool IsDistortionEnabled(const Patch800 &p800);

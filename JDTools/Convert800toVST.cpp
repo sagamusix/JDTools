@@ -9,6 +9,12 @@
 
 #include <iostream>
 
+bool IsDistortionEnabled(const Patch800 &p800)
+{
+	const uint8_t BlockEnabledA[] = { p800.effect.groupAblockSwitch1, p800.effect.groupAblockSwitch2, p800.effect.groupAblockSwitch3, p800.effect.groupAblockSwitch4 };
+	return BlockEnabledA[DistortionPos[p800.effect.groupAsequence % 24u]];
+}
+
 template<typename T, size_t N>
 static T SignedTable(const T (&table)[N], int8_t offset)
 {
@@ -362,10 +368,6 @@ void ConvertPatch800ToVST(const Patch800 &p800, PatchVST &pVST)
 	pVST.effectsGroupA.unknown51_7F = 127;
 	pVST.effectsGroupA.unknown52.fill(0);
 
-	static constexpr uint8_t DistortionPos[] = { 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 2, 3, 2, 3, 1, 1, 3, 2, 3, 2, 2, 3, 1, 1 };
-	static constexpr uint8_t PhaserPos[] = { 1, 1, 3, 2, 2, 3, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 2, 3, 1, 1, 3, 2, 2, 3 };
-	static constexpr uint8_t SpectrumPos[] = { 2, 3, 1, 1, 3, 2, 2, 3, 21, 1, 3, 2, 0, 0, 0, 0, 0, 0, 2, 3, 1, 1, 3, 2 };
-	static constexpr uint8_t EnhancerPos[] = { 3, 2, 2, 3, 1, 1, 3, 2, 2, 3, 1, 1, 3, 2, 2, 3, 1, 1, 0, 0, 0, 0, 0, 0 };
 	const uint8_t BlockEnabledA[] = { p800.effect.groupAblockSwitch1, p800.effect.groupAblockSwitch2, p800.effect.groupAblockSwitch3, p800.effect.groupAblockSwitch4 };
 
 	pVST.effectsGroupA.groupAsequence = p800.effect.groupAsequence;
