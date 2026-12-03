@@ -582,7 +582,11 @@ int main(const int argc, char *argv[])
 				if (sourceDeviceType == DeviceType::JD800)
 				{
 					if (memory[address800src] == UNDEFINED_MEMORY)
+					{
+						if(targetType != InputFile::Type::SYX)
+							ConvertPatch800ToVST(reinterpret_cast<const Patch800&>(DEFAULT_PATCH_800), bankPatchesVST[destPatch]);
 						continue;
+					}
 					const Patch800 &p800 = *reinterpret_cast<const Patch800 *>(memory.data() + address800src);
 					std::cout << "Converting " << GetPatchIndex(sourcePatch, numPatches) << ": " << ToString(p800.common.name) << std::endl;
 					if (targetType == InputFile::Type::SYX)
@@ -599,7 +603,11 @@ int main(const int argc, char *argv[])
 				else if (sourceDeviceType == DeviceType::JD990)
 				{
 					if (memory[address990src] == UNDEFINED_MEMORY)
+					{
+						if (targetType != InputFile::Type::SYX)
+							ConvertPatch800ToVST(reinterpret_cast<const Patch800&>(DEFAULT_PATCH_800), bankPatchesVST[destPatch]);
 						continue;
+					}
 					const Patch990 &p990 = *reinterpret_cast<const Patch990 *>(memory.data() + address990src);
 					std::cout << "Converting " << GetPatchIndex(sourcePatch, numPatches) << ": " << ToString(p990.common.name) << std::endl;
 					Patch800 p800;
