@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "JD-800.hpp"
@@ -7,6 +7,23 @@
 #include "Utils.hpp"
 
 #include <cstring>
+
+static void FixupLFO(Tone990::LFO &lfo)
+{
+	// JD-800 bug (?): When the TVF LFO depth is negative, the LFO offset (+/-) is flipped.
+	// This differs from both the JD-990 as well as the JD-800 VST plugin.
+	// The most accurate fix for this is to change the LFO offset, but we can only do that
+	// if the LFO doesn't control either pitch or volume.
+	// Otherwise, we approximate the result by flipping the LFO depth instead, but this
+	// does not preserve the exact LFO shape.
+	if (lfo.depthTVF < 50 && lfo.offset != 1)
+	{
+		if(lfo.depthPitch == 50 && lfo.depthTVA == 50)
+			lfo.offset ^= 2;
+		else
+			lfo.depthTVF = 100 - lfo.depthTVF;
+	}
+}
 
 static void ConvertTone800To990(const uint8_t aTouchBend800, const Tone800 &t800, Tone990 &t990)
 {
@@ -86,6 +103,7 @@ static void ConvertTone800To990(const uint8_t aTouchBend800, const Tone800 &t800
 	t990.lfo1.depthPitch = t800.wg.lfo1Sens;
 	t990.lfo1.depthTVF = (t800.tvf.lfoSelect == 0) ? t800.tvf.lfoDepth : 50;
 	t990.lfo1.depthTVA = (t800.tva.lfoSelect == 0) ? t800.tva.lfoDepth : 50;
+	FixupLFO(t990.lfo1);
 
 	t990.lfo2.waveform = SafeTable(LfoWaveform800to990, t800.lfo2.waveform);
 	t990.lfo2.rate = t800.lfo2.rate;
@@ -96,6 +114,7 @@ static void ConvertTone800To990(const uint8_t aTouchBend800, const Tone800 &t800
 	t990.lfo2.depthPitch = t800.wg.lfo2Sens;
 	t990.lfo2.depthTVF = (t800.tvf.lfoSelect == 1) ? t800.tvf.lfoDepth : 50;
 	t990.lfo2.depthTVA = (t800.tva.lfoSelect == 1) ? t800.tva.lfoDepth : 50;
+	FixupLFO(t990.lfo2);
 
 	// Mod Wheel
 	t990.cs1.destination1 = t800.wg.leverSens < 50 ? 5 : 4;  // Mod Wheel to Pitch via LFO
