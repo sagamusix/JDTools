@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #pragma once
@@ -51,6 +51,12 @@ static bool Read(std::istream &f, T &value)
 {
 	static_assert(alignof(T) == 1);
 	return f.read(reinterpret_cast<char *>(&value), sizeof(value)).good();
+}
+
+static inline bool ReadString(std::istream &f, std::string &value, const size_t size)
+{
+	value.resize(size, 0);
+	return f.read(reinterpret_cast<char *>(value.data()), value.size()).good();
 }
 
 template<typename T>

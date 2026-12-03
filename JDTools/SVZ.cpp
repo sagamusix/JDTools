@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "SVZ.hpp"
@@ -11,6 +11,7 @@
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <tuple>
 
 namespace
@@ -19,7 +20,7 @@ namespace
 	{
 		std::array<char, 4> SVZa = { 'S', 'V', 'Z', 'a' };
 		uint8_t numChunks = 1;
-		uint8_t numChunksRepeated = 1;  // Plugin (BIN) files don't repeat this value, hardware (SVZ) files do.
+		uint8_t numChunksRepeated = 1;  // Plugin (BIN) files don't repeat this value, hardware (SVZ) / SDZ files do.
 		std::array<char, 6> ID = { 'R', 'C', '0', '0', '1', 1 };
 		uint32le null = 0;
 
@@ -117,6 +118,27 @@ namespace
 			const SVZChunkHeaderDIFa expected{};
 			return std::tie(unknown1, unknown2, unknown3, unknown4, unknown5, unknown6)
 				== std::tie(expected.unknown1, expected.unknown2, expected.unknown3, expected.unknown4, expected.unknown5, expected.unknown6);
+		}
+	};
+
+	struct SDZHeader
+	{
+		std::array<char, 4> VEXP = { 'V', 'E', 'X', 'P' };
+		uint32le unknown1 = 0x70;  // Looks like header length without first 16 bytes
+		uint32le unknown2 = 0x0308;
+		uint32le encoding = 1;
+		uint16le unknown3;  // varies
+		std::array<char, 14> expansionID;
+		std::array<char, 24> expansionName;
+
+		bool IsValid() const noexcept
+		{
+			static_assert(sizeof(SDZHeader) == 56);
+
+			const SDZHeader expected{};
+			return VEXP == expected.VEXP
+				&& unknown1 == expected.unknown1
+				&& unknown2 == expected.unknown2;
 		}
 	};
 
@@ -499,3 +521,89 @@ void WriteSVD(std::ostream &outFile, const std::vector<PatchVST> &vstPatches, co
 	WriteVector(outFile, entries);
 }
 
+std::vector<PatchVST> ReadSDZ(std::istream &inFile)
+{
+	SDZHeader fileHeader;
+	if (!Read(inFile, fileHeader))
+		return {};
+
+	if (!fileHeader.IsValid())
+	{
+		std::cerr << "Not a valid SDZ file!" << std::endl;
+		return {};
+	}
+
+	if (fileHeader.encoding != 1 && fileHeader.encoding != 3)
+	{
+		std::cerr << "Unknown SDZ encoding!" << std::endl;
+		return {};
+	}
+
+	const std::streampos SVD_OFFSET{ 0xF0 };
+	inFile.seekg(0, std::ios::end);
+	auto size = inFile.tellg();
+	if(size < SVD_OFFSET)
+		return {};
+	size -= SVD_OFFSET;
+
+	inFile.seekg(SVD_OFFSET);
+
+	std::string decoded;
+	ReadString(inFile, decoded, size);
+
+	if (fileHeader.encoding == 1)
+	{
+		for (size_t i = 0; i < decoded.size() / 2; i++)
+		{
+			const uint8_t in1 = static_cast<uint8_t>(decoded[i * 2 + 0]);
+			const uint8_t in2 = static_cast<uint8_t>(decoded[i * 2 + 1]);
+			decoded[i * 2 + 0] =
+				(((in1 & 0x10) >> 0x4) << 0x0) |
+				(((in2 & 0x02) >> 0x1) << 0x1) |
+				(((in2 & 0x80) >> 0x7) << 0x2) |
+				(((in2 & 0x40) >> 0x6) << 0x3) |
+				(((in1 & 0x01) >> 0x0) << 0x4) |
+				(((in1 & 0x40) >> 0x6) << 0x5) |
+				(((in1 & 0x20) >> 0x5) << 0x6) |
+				(((in2 & 0x20) >> 0x5) << 0x7);
+			decoded[i * 2 + 1] =
+				(((in2 & 0x10) >> 0x4) << 0x0) |
+				(((in1 & 0x02) >> 0x1) << 0x1) |
+				(((in2 & 0x08) >> 0x3) << 0x2) |
+				(((in2 & 0x04) >> 0x2) << 0x3) |
+				(((in2 & 0x01) >> 0x0) << 0x4) |
+				(((in1 & 0x80) >> 0x7) << 0x5) |
+				(((in1 & 0x08) >> 0x3) << 0x6) |
+				(((in1 & 0x04) >> 0x2) << 0x7);
+		}
+	}
+	else if (fileHeader.encoding == 3)
+	{
+		for (size_t i = 0; i < decoded.size() / 2; i++)
+		{
+			const uint8_t in1 = static_cast<uint8_t>(decoded[i * 2 + 0]);
+			const uint8_t in2 = static_cast<uint8_t>(decoded[i * 2 + 1]);
+			decoded[i * 2 + 0] =
+				(((in2 & 0x04) >> 0x2) << 0x0) |
+				(((in1 & 0x01) >> 0x0) << 0x1) |
+				(((in1 & 0x02) >> 0x1) << 0x2) |
+				(((in2 & 0x01) >> 0x0) << 0x3) |
+				(((in1 & 0x04) >> 0x2) << 0x4) |
+				(((in2 & 0x40) >> 0x6) << 0x5) |
+				(((in1 & 0x08) >> 0x3) << 0x6) |
+				(((in2 & 0x02) >> 0x1) << 0x7);
+			decoded[i * 2 + 1] =
+				(((in1 & 0x20) >> 0x5) << 0x0) |
+				(((in2 & 0x80) >> 0x7) << 0x1) |
+				(((in1 & 0x40) >> 0x6) << 0x2) |
+				(((in2 & 0x10) >> 0x4) << 0x3) |
+				(((in1 & 0x80) >> 0x7) << 0x4) |
+				(((in2 & 0x08) >> 0x3) << 0x5) |
+				(((in2 & 0x20) >> 0x5) << 0x6) |
+				(((in1 & 0x10) >> 0x4) << 0x7);
+		}
+	}
+	
+	std::stringstream stream(std::move(decoded), std::ios::binary | std::ios::in);
+	return ReadSVZ(stream);
+}

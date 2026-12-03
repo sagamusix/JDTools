@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "JDTools.hpp"
@@ -295,6 +295,13 @@ int main(const int argc, char *argv[])
 		else if (inputFile.GetType() == InputFile::Type::SVD)
 		{
 			vstPatches = ReadSVD(inFile);
+			if (vstPatches.empty())
+				return 2;
+			sourceDeviceType = DeviceType::JD800VST;
+		}
+		else if (inputFile.GetType() == InputFile::Type::SDZ)
+		{
+			vstPatches = ReadSDZ(inFile);
 			if (vstPatches.empty())
 				return 2;
 			sourceDeviceType = DeviceType::JD800VST;
