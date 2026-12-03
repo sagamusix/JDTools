@@ -549,7 +549,7 @@ std::vector<PatchVST> ReadSDZ(std::istream &inFile)
 	inFile.seekg(SVD_OFFSET);
 
 	std::string decoded;
-	ReadString(inFile, decoded, size);
+	ReadString(inFile, decoded, static_cast<size_t>(size));
 
 	if (fileHeader.encoding == 1)
 	{
