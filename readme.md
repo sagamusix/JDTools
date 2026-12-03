@@ -12,9 +12,15 @@ The tool can load both SYX files (raw SysEx dumps) and MID / SMF files (Standard
 After the basic functionality was done, I wondered what would be required to support the JD-800 VST plugin or the JD-08 as well - turns out, quite a lot! Nevertheless, I managed to add support for them as well, so you can convert original JD-800 patches to the plugin's format (as long as they don't use ROM card waveforms), and also convert plugin banks to use with the original JD-800 (as long as they don't use extended features such as unison or tempo-synced LFOs).
 As the plugin appears to be based on Roland's ZenCore engine, don't expect conversions that sound 100% identical (there are well-known differences). Some parameters seem to have much lower internal precision than on a real JD-800. On the upside, the converted files also work with the Zenology plugin. But as the conversion process is quite complex, it's always possible there is a bug, so please report those if you find any.
 
-Figuring out the data structures shared by the plugin, SVZ and SVD patch formats was a lot of work, so if you find this tool useful, please consider [donating](https://paypal.me/JohannesSchultz) a few bucks. This would be especially appreciated if you are going to sell the converted files. Alternatively you can pay me by sending your converted sound sets. ;)
+Figuring out the data structures shared by the plugin, SVZ, SDZ and SVD patch formats was a lot of work, so if you find this tool useful, please consider [donating](https://paypal.me/JohannesSchultz) a few bucks. This would be especially appreciated if you are going to sell the converted files. Alternatively you can pay me by sending your converted sound sets. ;)
 
-You can also support me by purchasing my "[Explorations Vol. 1](https://lfo.sellfy.store/p/roland-jd-800-990-explorations-soundset-64-presets/)" and  "[Explorations Vol. 2](https://lfo.sellfy.store/p/roland-jd-800-990-explorations-vol2-soundset-64-presets/)" sound banks. They are compatible with all JD models supported by this software! 
+You can also support me by purchasing my JD sound banks. They are compatible with all JD models supported by this software!
+
+- "[Explorations Vol. 1](https://lfo.sellfy.store/p/roland-jd-800-990-explorations-soundset-64-presets/)"
+- "[Explorations Vol. 2](https://lfo.sellfy.store/p/roland-jd-800-990-explorations-vol2-soundset-64-presets/)" 
+- "[Explorations Vol. 3](https://lfo.sellfy.store/p/roland-jd-800-990-explorations-vol3-soundset-64-presets/)" 
+- "[Explorations Vol. 4](https://lfo.sellfy.store/p/r-land-jd-800-990-explorations-vol4-soundset-64-presets/)"
+- Maybe more have been released in the meantime! You can check on [my website](https://sagamusix.de/samples/).
 
 # Usage
 
@@ -46,6 +52,11 @@ It is possible to convert between practically all format combinations:
   - JD-800 SysEx dump (SYX)
   - JD-800 VST or Zenology patch bank (BIN)
   - JD-08 patch bank (SVD)
+- Model Expansion patch banks (SDZ) can be converted to...
+  - JD-800 SysEx dump (SYX)
+  - JD-800 VST or Zenology patch bank (BIN)
+  - JD-08 patch bank (SVD)
+  - ZC1 patch bank (SVZ)
 
 The input format of the conversion is determined automatically, but due to the different output options, the desired target format has to be specified explicitly.
 
@@ -101,6 +112,14 @@ To check if a SysEx dump (SYX or MID) contains any checksum errors, invoke `JDTo
 Any number of input files can be specified.
 
 # Version History
+
+## v0.20 (2026-12-03)
+
+- While the JD-800 requires solo mode to be enabled for portamento, this is not a requirement on the JD-990. Converting to JD-990 format now only turns on portamento if solo mode is enabled too, and converting a JD-990 patch with portamento but without solo modo now warns when converting to JD-800 format.
+- Fix filter LFO conversion when the modulation depth is negative and the LFO offset is not 0: In this case, the JD-800 flips the polarity of the LFO offset, while the JD-990 and also Roland's VST plugin and the JD-08 don't do that. JDTools tries to flip the polarity if the LFO is not used for pitch or volume modulation, and otherwise falls back to flipping the modulation depth instead (which is less accurate).
+- The lowest distortion drive values are much softer on the JD-990 than on the JD-800. They are now attempted to sound more identical when converting from JD-800 to JD-990; a warning is shown when going the other way around.
+- JD-800 Model Expansion patches (SDZ files) can now be read (but not written).
+- Converting an SysEx with fewer than 64 patches file to JD-800 VST format could cause the file to not be recognized by the plugin.
 
 ## v0.19 (2024-11-17)
 
